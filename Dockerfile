@@ -13,7 +13,7 @@ RUN python -m build --wheel --no-isolation --outdir /dist
 
 FROM python:3.15-slim@sha256:94d3426f1def7db4a106a232ac121bfd975393e5dfd40a619b955fae45fe7913 AS base
 
-LABEL maintainer="Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+LABEL maintainer="Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 LABEL description="Acmt001 ISO 20022 acmt Account Management XML Generation API"
 
 WORKDIR /app
