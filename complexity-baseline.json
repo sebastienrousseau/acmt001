@@ -55,7 +55,7 @@
     "file_lines": 1070
   },
   "acmt001/logging_schema.py::_redact_pii_from_dict": {
-    "cognitive": 24,
+    "cognitive": 20,
     "cyclomatic": 15,
     "lines": 64
   },

@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   check accepts a published GitHub release as well as a tag push, and
   the scheduled-check test matches `pypi` as a bare word rather than
   the `pypi.org` hostname, which CodeQL read as URL sanitisation.
+- Dependency updates, regenerated with `make pip-compile`'s uv
+  commands so only the named package moves: click 8.5.1, fastapi
+  0.165.1, anyio 4.16.0 and pyarrow 26.0.1 (runtime), pytest-benchmark
+  5.3.1, ruff 0.17.6 and complexipy 9.0.0 (CI). The docs group allows
+  pydata-sphinx-theme 0.24 and sphinx-design 0.8.
+- complexipy 9 scores `scripts/check_complexity.py::compare` at
+  cognitive 18, so it is split into two helpers with the same output,
+  and the baseline shrinks `_redact_pii_from_dict` from 24 to 20.
 
 ### Security
 
@@ -29,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `requirements/audit.txt` locks 4.3.3 (it pinned 4.2.4), so none of the
   30 filelock advisories published on 2026-12-04 (GHSA-jcf5-mpj4-xfg8
   and 29 others, all fixed in 4.3.0) can resolve. Only filelock moved.
+- The docs group floors `soupsieve >= 4.0.0` (it allowed 2.9.0), so
+  no release affected by GHSA-6655-6qjp-jx7x, GHSA-7g44-g9rc-x53w
+  (fixed in 3.0.2) or GHSA-mmhr-3c5m-f64f (fixed in 4.0.0) can
+  resolve.
 
 ## [0.0.15] - 2026-10-29
 

@@ -53,20 +53,22 @@ bandit = ">=1.7.0,<2"
 types-defusedxml = ">=0.7"
 types-jsonschema = ">=4.26.0.20260109"
 radon = ">=6.0.1,<7"
-complexipy = { version = ">=8.1,<9", python = "<3.16" }
+complexipy = { version = ">=8.1,<10", python = "<3.16" }
 
 [tool.poetry.group.docs]
 optional = true
 
 [tool.poetry.group.docs.dependencies]
 sphinx = ">=7,<10"
-pydata-sphinx-theme = ">=0.15,<0.24"
+pydata-sphinx-theme = ">=0.15,<0.25"
 sphinx-autodoc-typehints = ">=1,<4"
-sphinx-design = ">=0.6.0,<0.8"
+sphinx-design = ">=0.6.0,<0.9"
 myst-parser = ">=2,<6"
 # pydata-sphinx-theme reaches soupsieve through beautifulsoup4;
-# PYSEC-2026-4170/4171 (GHSA-gjv8-xp57-g29c) are fixed in 2.9.0.
-soupsieve = ">=2.9.0"
+# PYSEC-2026-4170/4171 (GHSA-gjv8-xp57-g29c) are fixed in 2.9.0,
+# GHSA-6655-6qjp-jx7x and GHSA-7g44-g9rc-x53w in 3.0.2, and
+# GHSA-mmhr-3c5m-f64f in 4.0.0.
+soupsieve = ">=4.0.0"
 
 [build-system]
 requires = ["poetry-core"]
