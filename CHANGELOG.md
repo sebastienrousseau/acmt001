@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the scheduled-check test matches `pypi` as a bare word rather than
   the `pypi.org` hostname, which CodeQL read as URL sanitisation.
 
+### Security
+
+- `requirements/audit.in` floors `filelock >= 4.3.0` and
+  `requirements/audit.txt` locks 4.3.3 (it pinned 4.2.4), so none of the
+  30 filelock advisories published on 2026-12-04 (GHSA-jcf5-mpj4-xfg8
+  and 29 others, all fixed in 4.3.0) can resolve. Only filelock moved.
+
 ## [0.0.15] - 2026-10-29
 
 The suite ships `0.0.15` together so its manuals build on Sphinx 9:
