@@ -1,6 +1,6 @@
 """The Python acmt001 module."""
 
-__version__ = "0.0.15"
+__version__ = "0.0.16"
 
 from acmt001.__main__ import main
 from acmt001.core.core import process_files
