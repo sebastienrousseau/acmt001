@@ -14,7 +14,7 @@
 **Enterprise-grade ISO 20022 account-management message generation** — open,
 maintain, close, switch, and verify bank accounts from plain data files.
 
-> **Latest release: v0.0.16.** 34 ISO 20022 `acmt` message types,
+> **Latest release: v0.0.17.** 34 ISO 20022 `acmt` message types,
 > IBAN/BIC/LEI validation, charset compliance, a Click CLI, and a FastAPI
 > REST API. [See what's new][release-latest]
 
@@ -82,6 +82,10 @@ flowchart LR
 ```sh
 python -m pip install acmt001
 ```
+
+From a checkout, `make man` builds the manual page, and
+`make PREFIX=$HOME/.local install` installs it with a launcher, so that
+`man acmt001` works without a network.
 
 Verify the installation:
 
@@ -588,7 +592,7 @@ Acmt001 uses [Poetry](https://python-poetry.org/) and
 ```bash
 git clone https://github.com/sebastienrousseau/acmt001.git && cd acmt001
 mise install
-make install      # .venv from the hash-pinned requirements/ci.txt
+make -f Makefile install  # .venv from the hash-pinned requirements/ci.txt
 ```
 
 A `Makefile` orchestrates the quality gates (kept in lockstep with CI):
@@ -663,5 +667,5 @@ all [contributors][05].
 [01]: https://opensource.org/license/apache-2-0/
 [04]: https://github.com/sebastienrousseau/acmt001/blob/main/CONTRIBUTING.md
 [05]: https://github.com/sebastienrousseau/acmt001/graphs/contributors
-[release-latest]: https://github.com/sebastienrousseau/acmt001/releases/tag/v0.0.16
+[release-latest]: https://github.com/sebastienrousseau/acmt001/releases/tag/v0.0.17
 [banner]: https://cloudcdn.pro/acmt001/v1/logos/acmt001.svg 'Acmt001'
