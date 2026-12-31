@@ -435,8 +435,13 @@ def generate_xml(
     account_management_message_type: str,
     xml_file_path: str,
     xsd_file_path: str,
+    output_dir: str | None = None,
 ) -> None:
-    """Generates an ISO 20022 acmt XML file from input data."""
+    """Generates an ISO 20022 acmt XML file from input data.
+
+    The file is written beside the template, within the working directory.
+    With ``output_dir``, it is written into that folder, and nowhere else.
+    """
     xml_content = generate_xml_string(
         data,
         account_management_message_type,
@@ -448,15 +453,25 @@ def generate_xml(
         xml_file_path, account_management_message_type
     )
 
+    allowed_dir = os.path.realpath(output_dir or os.getcwd())
+    if output_dir:
+        updated_xml_file_path = os.path.join(
+            allowed_dir, os.path.basename(updated_xml_file_path)
+        )
+
     try:
-        safe_xml_path = validate_path(updated_xml_file_path)
+        safe_xml_path = validate_path(
+            updated_xml_file_path,
+            base_dir=allowed_dir if output_dir else None,
+        )
     except Exception as e:
         raise ValueError(f"Path validation failed: {e}") from e
 
-    cwd_prefix = str(os.path.realpath(os.getcwd()))
-    if not safe_xml_path.startswith(cwd_prefix + os.sep):
+    # CWE-22 barrier: the same variable for the guard and for open()
+    if not safe_xml_path.startswith(allowed_dir + os.sep):
         raise ValueError(
-            f"Output path outside working directory: {safe_xml_path}"
+            f"Output path outside {'output' if output_dir else 'working'} "
+            f"directory: {safe_xml_path}"
         )
 
     with open(safe_xml_path, "w", encoding="utf-8") as xml_file:

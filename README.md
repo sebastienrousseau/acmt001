@@ -156,7 +156,7 @@ Exit code `0` = valid, `1` = validation failed.
 | `-s` / `--schema` | Path to the XSD schema used for validation |
 | `-d` / `--data` | Path to the CSV/JSON/JSONL/SQLite/Parquet data file |
 | `-c` / `--config` | Optional INI configuration file |
-| `-o` / `--output-dir` | Output directory (default: current directory) |
+| `-o` / `--output-dir` | Folder for the generated file, relative or absolute; made when it is missing (default: beside the template) |
 | `--dry-run` / `--validate-only` | Validate only; do not generate a file |
 | `-v` / `--verbose` | Enable detailed output |
 | `-h` / `--help` | Show help and exit |
@@ -553,9 +553,9 @@ validate_swift_charset("Acme Embedded Finance Ltd")  # True if charset-safe
 
 ## Output Files
 
-By default the generated file is named `<msg_type>.xml` and written to the
-current working directory; `-o` / `--output-dir` chooses another destination
-(e.g. `-o /output/` → `/output/acmt.007.001.05.xml`). Each file is validated
+The generated file is named `<msg_type>.xml` and written beside the template;
+`-o` / `--output-dir` chooses another folder
+(e.g. `-o output` → `output/acmt.007.001.05.xml`). Each file is validated
 against its XSD before being saved and is ready for submission to the servicer.
 
 ## Architecture

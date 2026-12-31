@@ -3,13 +3,7 @@
     "lines": 71
   },
   "acmt001/api/app.py": {
-    "file_lines": 808
-  },
-  "acmt001/api/app.py::_process_generation_job": {
-    "lines": 90
-  },
-  "acmt001/api/app.py::generate_xml_sync": {
-    "lines": 90
+    "file_lines": 805
   },
   "acmt001/cli/cli.py::main": {
     "lines": 122
@@ -19,9 +13,6 @@
   },
   "acmt001/core/core.py::_validate_inputs": {
     "lines": 73
-  },
-  "acmt001/core/core.py::process_files": {
-    "lines": 80
   },
   "acmt001/csv/load_csv_data.py::load_csv_data": {
     "lines": 68
