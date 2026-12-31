@@ -20,8 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no page or `man` gives a warning.
 - `acmt001 --version` (`-V`) prints the version.
 
-## [0.0.16] - 2026-12-06
-
 ### Changed
 
 - With GNU make, `make install` is now the Unix install. For the CI
@@ -35,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docutils >= 0.23.1` in the build tree: earlier releases have
   GHSA-c3cf-rq9c-2hg9 and GHSA-v94f-35v7-v735.
+
+## [0.0.16] - 2026-12-06
+
+### Changed
+
 - The shared suite conformance file is split by theme into
   `tests/test_suite_conformance.py` (versioning, the coverage gate, the
   Python floor) and `tests/test_suite_conformance_tooling.py` (shipped
