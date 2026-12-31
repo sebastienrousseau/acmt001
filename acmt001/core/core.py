@@ -208,6 +208,7 @@ def _generate_and_log(
     xml_message_type: str,
     xml_template_file_path: str,
     xsd_schema_file_path: str,
+    output_dir: str | None = None,
 ) -> int:
     """Generate the XML and return generation duration in milliseconds."""
     gen_start = time.time()
@@ -226,9 +227,53 @@ def _generate_and_log(
         xml_message_type,
         xml_template_file_path,
         xsd_schema_file_path,
+        output_dir,
     )
 
     return int((time.time() - gen_start) * 1000)
+
+
+def _log_generation_result(
+    safe_template_path: str,
+    start_time: float,
+    xml_message_type: str,
+    record_count: int,
+    generation_ms: int,
+) -> None:
+    """Log the end of a run: a success, or a template that has gone."""
+    context_logger = Context.get_instance().get_logger()
+
+    # Confirm success (template existence check retained for backward compatibility)
+    if os.path.exists(safe_template_path):
+        context_logger.info(
+            f"Successfully generated XML file '{safe_template_path}'".replace(
+                "\n", ""
+            )
+        )
+        log_process_success(
+            logger,
+            start_time,
+            xml_message_type,
+            record_count,
+            generation_ms=generation_ms,
+        )
+    else:  # pragma: no cover
+        # Defensive branch: unreachable because generation above wrote
+        # ``safe_template_path`` (validated to exist via must_exist=True).
+        error_msg = f"Failed to generate XML file at '{safe_template_path}'"
+        context_logger.error(
+            f"{sanitize_for_log(error_msg)}".replace("\n", "")
+        )
+        log_event(
+            logger,
+            logging.ERROR,
+            Events.XML_GENERATE_ERROR,
+            **{
+                Fields.MESSAGE_TYPE: xml_message_type,
+                Fields.TEMPLATE_PATH: safe_template_path,
+                Fields.ERROR_MESSAGE: error_msg,
+            },
+        )
 
 
 def process_files(
@@ -236,6 +281,7 @@ def process_files(
     xml_template_file_path: str,
     xsd_schema_file_path: str,
     data_file_path: str | list[dict[str, Any]] | dict[str, Any],
+    output_dir: str | None = None,
 ) -> None:
     """
     Generate an ISO 20022 acmt Account Management message from various data
@@ -246,20 +292,20 @@ def process_files(
         xml_template_file_path: Path to the XML template file.
         xsd_schema_file_path: Path to the XSD schema file.
         data_file_path: File path (CSV/DB/JSON/Parquet) or Python data (list/dict).
+        output_dir: Folder for the generated file. Without it, the file is
+            written beside the template.
 
     Raises:
         ValueError: If the XML message type is not supported or data is invalid.
         FileNotFoundError: If required files do not exist.
     """
 
-    # Initialize context and timing
-    context_logger = Context.get_instance().get_logger()
+    # Set up the shared logger before the first event
+    Context.get_instance().get_logger()
 
-    # Determine data source type
-    data_source_kind = _determine_data_source_type(data_file_path)
-
-    # Log process start
-    start_time = log_process_start(logger, xml_message_type, data_source_kind)
+    start_time = log_process_start(
+        logger, xml_message_type, _determine_data_source_type(data_file_path)
+    )
 
     try:
         safe_template_path, safe_schema_path = _validate_inputs(
@@ -272,41 +318,16 @@ def process_files(
             xml_message_type,
             safe_template_path,
             safe_schema_path,
+            output_dir,
         )
 
-        # Confirm success (template existence check retained for backward compatibility)
-        if os.path.exists(safe_template_path):
-            context_logger.info(
-                f"Successfully generated XML file '{safe_template_path}'".replace(
-                    "\n", ""
-                )
-            )
-            log_process_success(
-                logger,
-                start_time,
-                xml_message_type,
-                len(account_data),
-                generation_ms=gen_duration,
-            )
-        else:  # pragma: no cover
-            # Defensive branch: unreachable because generation above wrote
-            # ``safe_template_path`` (validated to exist via must_exist=True).
-            error_msg = (
-                f"Failed to generate XML file at '{safe_template_path}'"
-            )
-            context_logger.error(
-                f"{sanitize_for_log(error_msg)}".replace("\n", "")
-            )
-            log_event(
-                logger,
-                logging.ERROR,
-                Events.XML_GENERATE_ERROR,
-                **{
-                    Fields.MESSAGE_TYPE: xml_message_type,
-                    Fields.TEMPLATE_PATH: safe_template_path,
-                    Fields.ERROR_MESSAGE: error_msg,
-                },
-            )
+        _log_generation_result(
+            safe_template_path,
+            start_time,
+            xml_message_type,
+            len(account_data),
+            gen_duration,
+        )
 
     except Exception as e:
         log_process_error(logger, e, xml_message_type)

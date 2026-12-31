@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "acmt001"
-version = "0.0.17"
+version = "0.0.18"
 description = "Acmt001 is a Python Library for Automating ISO 20022 acmt Account Management (account opening, maintenance, and closing) XML Messages."
 authors = ["Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"]
 license = "Apache-2.0 OR MIT"
@@ -11,6 +11,8 @@ packages = [
     { include = "acmt001" },
 ]
 include = [
+    # The manual pages, put there by `make wheel-man`; see GNUmakefile.
+    { path = "*.data/data/share/man/man1/*.1", format = ["sdist", "wheel"] },
     "acmt001/schemas/*",
     "acmt001/templates/*",
 ]

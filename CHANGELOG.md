@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.18] - Unreleased
+
+### Added
+
+- The wheel and the source archive carry the manual page: `pip install` puts
+  `acmt001(1)` into `share/man/man1` below the prefix. `make wheel-man` stages
+  the page in the data folder of the wheel format, `pyproject.toml` includes
+  it, and `make wheel-check`, run in CI and before a release, fails when a
+  wheel has no page.
+- `process_files` and `generate_xml` take `output_dir`, the folder for the
+  generated file.
+
+### Changed
+
+- softprops/action-gh-release 3.1.1 (#71).
+
+### Fixed
+
+- `acmt001 -o DIR` failed in nearly every case: the command changed into DIR
+  before it read its input, so a relative template was looked for in DIR and
+  one given by full path was refused as outside the working directory. The
+  command now stays where it is, reads its input from there and writes only
+  into DIR. A link in DIR that leads elsewhere is refused.
+- The REST API ignored `output_dir`: `/api/generate` and its asynchronous form
+  wrote into `acmt001/templates/<type>/`, over the shipped sample in a source
+  checkout. They now write into `output_dir`, or into the working directory.
+- `--help`, the manual page and the README say where the file goes without
+  `-o`: beside the template.
+
 ## [0.0.17] - 2026-12-31
 
 ### Added
