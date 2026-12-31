@@ -39,3 +39,6 @@ acmt001/tmp/
 # Benchmarks
 .benchmarks/
 acmt001.egg-info/
+
+# Manual pages staged for the wheel (make wheel-man)
+/*.data/

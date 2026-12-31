@@ -48,10 +48,20 @@ jobs:
       - name: Install build tooling (hash-pinned)
         run: pip install --require-hashes -r requirements/build.txt
 
+      # The page comes from the program's own parser, which needs what the
+      # program needs. A folder of its own keeps that out of the build tools.
+      - name: Write the manual pages for the wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/man"
+          "$RUNNER_TEMP/man/bin/pip" install --require-hashes -r requirements/runtime.txt
+          make wheel-man MAN_PYTHON="$RUNNER_TEMP/man/bin/python"
+
       # --no-isolation builds with the hash-pinned poetry-core from
       # build.txt rather than one fetched at build time.
       - name: Build sdist + wheel
-        run: python -m build --no-isolation
+        run: |
+          python -m build --no-isolation
+          make wheel-check MAN_PYTHON=python
 
       - name: Twine check
         run: twine check dist/*
