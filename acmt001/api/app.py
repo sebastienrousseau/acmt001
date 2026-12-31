@@ -48,10 +48,7 @@ from acmt001.security.path_validator import (
     validate_path,
 )
 from acmt001.validation.schema_validator import SchemaValidator
-from acmt001.xml.generate_updated_xml_file_path import (
-    generate_updated_xml_file_path,
-)
-from acmt001.xml.generate_xml import generate_xml
+from acmt001.xml.generate_xml import generate_xml_string
 
 
 def _validate_safe_path(user_path: str, base_dir: Path | None = None) -> Path:
@@ -165,6 +162,69 @@ def _resolve_generation_paths(
         _validate_safe_path(str(template_base / "template.xml"))
     )
     return output_dir, xsd_file_path, xml_template_path
+
+
+def _write_generated_xml(
+    request: GenerateXMLRequest, data: list[dict[str, Any]]
+) -> str:
+    """Generate the message and write it to ``<output_dir>/<version>.xml``.
+
+    Args:
+        request: Generation request with message type and optional output dir.
+        data: Validated account rows.
+
+    Returns:
+        The path of the written file.
+    """
+    output_dir, xsd_file_path, xml_template_path = _resolve_generation_paths(
+        request
+    )
+    xml_content = generate_xml_string(
+        data, request.message_type.value, xml_template_path, xsd_file_path
+    )
+    output_path = os.path.realpath(
+        os.path.join(output_dir, f"{request.message_type.value}.xml")
+    )
+    # CodeQL CWE-22 guard: same variable for guard and sink
+    if not output_path.startswith(str(Path.cwd().resolve()) + os.sep):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Access denied"
+        )
+    with open(output_path, "w", encoding="utf-8") as xml_file:
+        xml_file.write(xml_content)
+    return output_path
+
+
+def _early_response(
+    request: GenerateXMLRequest, data: list[dict[str, Any]]
+) -> GenerateXMLResponse | None:
+    """Answer a request that writes no file: bad rows, or validate-only."""
+    validator = SchemaValidator(request.message_type.value)
+    total, valid, errors = validator.validate_batch(data)
+
+    if errors:
+        return GenerateXMLResponse(
+            success=False,
+            message=f"Validation failed: {valid}/{total} rows valid",
+            file_path=None,
+            validation_errors=_format_validation_errors(errors),
+        )
+
+    if request.validate_only:
+        return GenerateXMLResponse(
+            success=True,
+            message=f"All {valid} rows are valid",
+            file_path=None,
+        )
+
+    return None
+
+
+def _fail_job(job_id: str, error: str) -> None:
+    """Mark a job as finished without a result."""
+    job_manager.update_status(
+        job_id, JobStatus.FAILED, progress=100, error=error
+    )
 
 
 # Create FastAPI application
@@ -482,44 +542,12 @@ async def generate_xml_sync(
         # Validate first
         data = load_account_data(str(file_path))
 
-        validator = SchemaValidator(request.message_type.value)
-        total, valid, errors = validator.validate_batch(data)
-
-        if errors:
-            error_models = _format_validation_errors(errors)
-
-            return GenerateXMLResponse(
-                success=False,
-                message=f"Validation failed: {valid}/{total} rows valid",
-                file_path=None,
-                validation_errors=error_models,
-            )
-
-        # Validate-only mode
-        if request.validate_only:
-            return GenerateXMLResponse(
-                success=True,
-                message=f"All {valid} rows are valid",
-                file_path=None,
-            )
+        early = _early_response(request, data)
+        if early is not None:
+            return early
 
         # Generate XML
-        _, xsd_file_path, xml_template_path = _resolve_generation_paths(
-            request
-        )
-
-        generate_xml(
-            data,
-            request.message_type.value,
-            xml_template_path,
-            xsd_file_path,
-        )
-
-        # Get the generated file path
-        result_path = generate_updated_xml_file_path(
-            xml_template_path,
-            request.message_type.value,
-        )
+        result_path = _write_generated_xml(request, data)
 
         return GenerateXMLResponse(
             success=True,
@@ -727,11 +755,7 @@ async def _process_generation_job(
         request: Generation request.
     """
     try:
-        job_manager.update_status(
-            job_id,
-            JobStatus.PROCESSING,
-            progress=10,
-        )
+        job_manager.update_status(job_id, JobStatus.PROCESSING, progress=10)
 
         # Validate file path (secure path)
         file_path = str(_validate_safe_path(request.file_path))
@@ -745,9 +769,7 @@ async def _process_generation_job(
             return
         if not os.path.exists(file_path):
             job_manager.update_status(
-                job_id,
-                JobStatus.FAILED,
-                error="File not found",
+                job_id, JobStatus.FAILED, error="File not found"
             )
             return
 
@@ -759,33 +781,13 @@ async def _process_generation_job(
         total, valid, errors = validator.validate_batch(data)
 
         if errors:
-            job_manager.update_status(
-                job_id,
-                JobStatus.FAILED,
-                progress=100,
-                error=f"Validation failed: {valid}/{total} rows valid",
-            )
+            _fail_job(job_id, f"Validation failed: {valid}/{total} rows valid")
             return
 
         job_manager.update_status(job_id, JobStatus.PROCESSING, progress=70)
 
         # Generate XML (secure paths)
-        _, xsd_file_path, xml_template_path = _resolve_generation_paths(
-            request
-        )
-
-        generate_xml(
-            data,
-            request.message_type.value,
-            xml_template_path,
-            xsd_file_path,
-        )
-
-        # Get the generated file path
-        result_path = generate_updated_xml_file_path(
-            xml_template_path,
-            request.message_type.value,
-        )
+        result_path = _write_generated_xml(request, data)
 
         job_manager.update_status(
             job_id,
@@ -800,9 +802,4 @@ async def _process_generation_job(
         )
 
     except Exception:
-        job_manager.update_status(
-            job_id,
-            JobStatus.FAILED,
-            progress=100,
-            error="Processing failed",
-        )
+        _fail_job(job_id, "Processing failed")

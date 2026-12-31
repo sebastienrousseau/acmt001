@@ -48,10 +48,7 @@ def data_under_root(root_cwd):
     )
     yield path
     path.unlink(missing_ok=True)
-    generated = (
-        PROJECT_ROOT / "acmt001" / "templates" / VERSION / f"{VERSION}.xml"
-    )
-    generated.unlink(missing_ok=True)
+    (PROJECT_ROOT / f"{VERSION}.xml").unlink(missing_ok=True)
 
 
 class TestHealthEndpoint:
